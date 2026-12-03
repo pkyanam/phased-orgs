@@ -30,10 +30,12 @@ const date = new Date().toISOString().slice(0, 10);
 
 function usage() {
   console.log(`Usage:
-  node scaffold.mjs init [--dir .phased-org] [--name "Org name"] [--human "Name"] [--budget "limit"] [--force]
-  node scaffold.mjs add-team <id> [--phase <phase>] [--kind explore|build|prove|judge|ops|research|other] [--name "Team name"] [--dir ...]
+  node scaffold.mjs init [--dir .phased-org] [--name "Org name"] [--human "Name"] [--mission "text"] [--budget "limit"] [--max-teams N] [--max-workers N] [--force]
+  node scaffold.mjs add-route <id> [--harness H] [--provider P] [--model M] [--purpose "text"] [--dir ...]
+  node scaffold.mjs add-team <id> [--phase <phase>] [--kind explore|build|prove|judge|ops|research|other] [--name "Team name"] [--route <route-id>] [--dir ...]
   node scaffold.mjs add-phase <id> [--dir ...]
-Creates files only. Existing files are kept unless --force is given.`);
+Creates files only. Existing files are kept unless --force is given.
+Omitted answers are written as UNSET. This script does not decide a harness, provider, or model.`);
 }
 
 function fill(text, vars) {
@@ -57,18 +59,35 @@ function readTpl(name) {
 const okId = (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s || '');
 
 if (cmd === 'init') {
+  const given = (v) => (v ? String(v) : 'UNSET');
   const vars = {
-    ORG_NAME: String(opt.name || 'My org'),
-    HUMAN: String(opt.human || 'the human'),
+    ORG_NAME: given(opt.name),
+    HUMAN: given(opt.human),
     DATE: date,
-    WAKE_BUDGET: String(opt.budget || 'a limit the human sets'),
+    MISSION: given(opt.mission),
+    WAKE_BUDGET: given(opt.budget),
+    MAX_ACTIVE_TEAMS: given(opt['max-teams']),
+    MAX_WORKERS: given(opt['max-workers']),
   };
   write(path.join(dir, 'org.md'), fill(readTpl('org.md'), vars), !!opt.force);
   write(path.join(dir, 'approvals.md'), readTpl('approvals.md'), !!opt.force);
   write(path.join(dir, 'log', 'activations.md'), readTpl('activation-log.md'), !!opt.force);
   fs.mkdirSync(path.join(dir, 'teams'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'phases'), { recursive: true });
-  console.log(`\nOrg ready at ${dir}. Next: edit org.md, then add phases and teams.`);
+  console.log(`\nOrg folder at ${dir}. It stays undefined until the human confirms it and org.md says defined: true.`);
+} else if (cmd === 'add-route') {
+  const id = pos[1];
+  if (!okId(id)) { console.error('Route id must be kebab-case, e.g. judge-seat'); process.exit(2); }
+  if (!fs.existsSync(path.join(dir, 'org.md'))) { console.error(`No org at ${dir}. Run init first.`); process.exit(2); }
+  const given = (v) => (v ? String(v) : 'UNSET');
+  const vars = {
+    ROUTE_ID: id,
+    HARNESS: given(opt.harness),
+    PROVIDER: given(opt.provider),
+    MODEL: given(opt.model),
+    PURPOSE: given(opt.purpose),
+  };
+  write(path.join(dir, 'routes', `${id}.md`), fill(readTpl('route.md'), vars), !!opt.force);
 } else if (cmd === 'add-team') {
   const id = pos[1];
   if (!okId(id)) { console.error('Team id must be kebab-case, e.g. proof-team'); process.exit(2); }
@@ -78,6 +97,7 @@ if (cmd === 'init') {
     TEAM_NAME: String(opt.name || id),
     PHASE: String(opt.phase || 'none'),
     KIND: String(opt.kind || 'other'),
+    ROUTE: opt.route ? String(opt.route) : 'UNSET',
   };
   const base = path.join(dir, 'teams', id);
   write(path.join(base, 'charter.md'), fill(readTpl('team-charter.md'), vars), !!opt.force);

@@ -50,16 +50,25 @@ Ask in plain language, or name the skill:
 Use the phased-orgs skill: set up a phased org for shipping the billing rewrite. Phases are explore, build, and check. I am the human approver.
 ```
 
-The agent should create `.phased-org/`, keep most teams dormant, wake only the teams the current phase allows, and stop for you at the approval gates in `approvals.md`.
+On every new session, and whenever the skill is invoked, the agent interviews you before it writes or uses the org. It asks through the harness question tool when that tool exists. It will ask you to name the org, the orchestrator (harness, provider, and model), and each worker route. A route is one harness, one provider, and one model, so different teams can run on different seats. It will not choose these, and it will not treat the model that is talking to you as the orchestrator unless you say that this session is that seat.
+
+To replace an older install:
+
+```bash
+npx skills add pkyanam/phased-orgs --force -g
+```
+
+After the interview, the agent keeps most teams dormant, wakes only the teams the current phase allows, and starts each one on the route you named. It stops for you at the approval gates in `approvals.md`.
 
 Skip this skill when one agent can do the job. Add a team only when you can name the phase it serves and what it hands back.
 
 Optional helpers (Node 18+, no packages). They only create or read files. They never wake or run agents.
 
 ```bash
-node scripts/scaffold.mjs init --name "My org" --human "Your name"
+node scripts/scaffold.mjs init --name "My org" --human "Your name" --mission "What done looks like"
+node scripts/scaffold.mjs add-route explorers --harness "..." --provider "..." --model "..." --purpose "explore"
 node scripts/scaffold.mjs add-phase explore
-node scripts/scaffold.mjs add-team explorers --phase explore --kind explore
+node scripts/scaffold.mjs add-team explorers --phase explore --kind explore --route explorers
 node scripts/status.mjs          # who is awake, caps, approvals, recent log
 node scripts/status.mjs --check  # exit 1 if a cap or rule is broken
 ```
@@ -70,10 +79,11 @@ Templates for those files are in `assets/templates/`.
 
 ```
 .phased-org/
-  org.md                     mission, human, caps, phases, active phase
+  org.md                     mission, human, caps, orchestrator binding, defined
+  routes/<id>.md             harness, provider, and model for one worker seat
   approvals.md               questions waiting on the human
   phases/<phase>.md          entry gate, exit gate, teams allowed
-  teams/<id>/charter.md      dormant | active | retired
+  teams/<id>/charter.md      dormant | active | retired, plus the route id
   teams/<id>/checkpoint.md   written on sleep, read on wake
   teams/<id>/outbox.md       findings handed out
   log/activations.md         append-only wake and sleep log
@@ -92,8 +102,9 @@ phased-orgs/
   SKILL.md
   README.md
   LICENSE
-  assets/templates/     org, phase plan, charter, checkpoint, handoff, approvals, activation log
+  assets/templates/     org, route, phase plan, charter, checkpoint, handoff, approvals, activation log
   references/
+    interview.md
     paper-notes.md
     design-choices.md
     lifecycle.md

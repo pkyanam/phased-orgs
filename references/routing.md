@@ -1,6 +1,12 @@
 # Routing: wake or keep dormant [D]
 
-You are the router. Decide per phase, in this order.
+You are the router for teams. You are not the router for harnesses, providers, or models. Those are already written on the route the human named. If `defined` is not true, or `orchestrator_here` is not true, do not route. Return to `references/interview.md`.
+
+Decide per phase, in this order.
+
+## 0. Is the org defined?
+
+`node scripts/status.mjs --check` must exit 0. A team with no route, or a route still set to `UNSET`, is not a candidate. Do not assign it your own seat while you wait.
 
 ## 1. Can you do it solo?
 

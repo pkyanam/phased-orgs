@@ -21,11 +21,15 @@ Use the mapping to think about cost. Do not read it as evidence that MoE-style r
 
 ## Why a cap
 
-Anthropic reported about 15x tokens for multi-agent chats. The paper lists agent scaling as open (Q1). Cursor found simpler beat elaborate. A hard cap is the cheap safe default. Raise it only with a reason in the log.
+Anthropic reported about 15x tokens for multi-agent chats. The paper lists agent scaling as open (Q1). Cursor found simpler beat elaborate. A hard cap is the cheap safe shape. The number belongs to the human. Raise it only with their yes in the log.
 
 ## Why a file registry
 
 Plain markdown works in every harness and survives model swaps. The human can read and edit it. Scripts are optional and read or scaffold only.
+
+## Why the agent does not choose the seat
+
+The human may want one model, on one provider, in one harness, as the orchestrator, and other combinations for workers. That roster is the org. An agent that fills it from whatever session it happens to be running in will collapse every route onto itself. So the roster is asked at the start of every session, through the harness question tool when one exists, and `UNSET` is a hard stop. A file from an earlier session is shown back and confirmed. It is not reused in silence.
 
 ## Why human gates are explicit
 
@@ -35,6 +39,6 @@ The paper's judge is an agent. For real work the human is the final judge of any
 
 - Wake rules are heuristics. Nobody has shown they pick the right team.
 - Sequential role switching (runtime 3) loses the isolation the paper relies on.
-- Same-model judges share blind spots. Prefer a different model or the human.
+- Same-model judges share blind spots. Ask the human whether the judge should use a different route. Do not switch the model yourself.
 - Checkpoints can drop detail. Keep them short and link to artifacts.
 - The paper tested math proofs. Other domains may need other phases.

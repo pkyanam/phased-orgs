@@ -6,7 +6,7 @@ phase: {{PHASE}}
 kind: {{KIND}}
 independence: isolated
 size: 1
-model_hint: (optional, e.g. different model from the producers when kind is judge)
+route: {{ROUTE}}
 wake_triggers: [(trigger one), (trigger two)]
 exit_criteria: (what must be true to sleep)
 human_gate: none
@@ -36,9 +36,13 @@ Out: (what it may not do, including systems and people it may not touch)
 
 (What it hands out through `outbox.md`. Claim, evidence, confidence, not checked, needs.)
 
+## Route
+
+This team runs on route `{{ROUTE}}` (`routes/{{ROUTE}}.md`). That file holds the harness, provider, and model. Do not swap them. A different model, provider, or harness is a different route, added by the human.
+
 ## Roles inside the team
 
-(Names and one-line jobs for each worker. Keep it small.)
+(Names and one-line jobs for each worker. Keep it small. Every role uses this team's route.)
 
 ## Stop conditions
 

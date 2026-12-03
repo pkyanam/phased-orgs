@@ -7,7 +7,7 @@ States: `dormant`, `active`, `retired`. Only the orchestrator or the human chang
 1. Check caps (`status.mjs --check`).
 2. In `charter.md` set `state: active`, `phase`, `last_woken`, `wake_reason`.
 3. Append to the log: `DATE | wake | team | phase | reason | cap n/N`.
-4. Start workers from the charter. Hand them: charter, `checkpoint.md`, the task, the allowed tools, the exit criterion. Do not hand them other teams' internals.
+4. Start workers from the charter, on its route only. Read `routes/<id>.md` and use that harness, provider, and model. Log the route id. If you cannot start that route, ask the human. Do not substitute this session or another route. Hand them: charter, `checkpoint.md`, the task, the allowed tools, the exit criterion. Do not hand them other teams' internals.
 
 ## Work
 

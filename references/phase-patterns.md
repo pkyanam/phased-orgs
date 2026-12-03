@@ -24,4 +24,4 @@ The paper's prover shape.
 
 ## Choosing
 
-Match structure to the task. The paper found no universal winner. If unsure, run the cheaper structure first and escalate only when the judge rejects. This is a design choice, not a tested policy.
+Match structure to the task. The paper found no universal winner. If the human has not picked a pattern, ask which one they want. Do not choose for them, and do not start with a cheaper structure as a stand-in for that answer. This is a design choice, not a tested policy.

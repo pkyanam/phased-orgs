@@ -1,0 +1,6 @@
+## (DATE) (team) -> (receiver)
+Claim: (one sentence)
+Evidence: (paths or links)
+Confidence: (low | medium | high), because (reason)
+Not checked: (gaps)
+Needs: (decision, approval, or nothing)

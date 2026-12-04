@@ -1,9 +1,8 @@
 # Checkpoint: {{TEAM_ID}}
 
-Written: (date and time, with zone)
-Phase: (phase id)
+Written: (date, and which wake)
 
-## Goal and state (five lines max)
+## State
 
 ## Done
 
@@ -13,6 +12,6 @@ Phase: (phase id)
 
 ## Artifacts (paths, commits, links)
 
-## Next action for whoever wakes this team
+## Next action
 
-## Confidence and known gaps
+## Known gaps

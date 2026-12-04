@@ -1,19 +1,11 @@
 ---
-id: {{ROUTE_ID}}
 harness: {{HARNESS}}
 provider: {{PROVIDER}}
 model: {{MODEL}}
 purpose: {{PURPOSE}}
+dispatch: {{DISPATCH}}
 ---
 
 # Route: {{ROUTE_ID}}
 
-Workers on this route run in this harness, on this provider, as this model. All three values were given by the human. Do not replace them with the seat that is reading this file.
-
-- Harness: {{HARNESS}}
-- Provider: {{PROVIDER}}
-- Model: {{MODEL}}
-
-## Purpose
-
-{{PURPOSE}}
+Workers on this route run in this harness, on this provider, as this model. The human gave all three. `dispatch` is a note on how the orchestrator seat starts a worker here, filled in once that is known.

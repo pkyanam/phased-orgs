@@ -1,27 +1,35 @@
-# Phase patterns [D unless marked P]
+# Phase patterns
 
-Pick one as a starting point. Edit freely.
+Layouts the human can choose from or adapt when they ask what shapes exist. Describe them and let the human pick. The first is the shape the research post tested, on math proofs only. The others are this skill's suggestions and are untested.
 
-## Explore, prove, judge, backtrack [P shape]
+## Explore, prove, judge, backtrack
 
-The paper's prover shape.
-1. explore: several independent workers, no peer reading, propose candidates.
-2. prove: one isolated small team per candidate, one candidate at a time.
-3. judge: independent judge accepts or rejects.
-4. backtrack: on reject, return to a saved state and try another candidate. Stop at the retry cap or budget.
+1. explore: several independent workers that do not read each other propose candidates.
+2. prove: one small team works closely on one candidate at a time.
+3. judge: a judge that did not see the proving accepts or rejects.
+4. On a reject, return to a saved state and try another candidate, up to the retry cap.
 
 ## Research and write
 
-1. scope (human gate), 2. gather (independent teams per angle), 3. synthesize (one team keeps disagreements visible), 4. check against sources (judge), 5. deliver (human gate).
+1. scope, approved by the human
+2. gather: independent teams, one per angle
+3. synthesize: one team, keeping disagreements visible
+4. check against sources: judge
+5. deliver, approved by the human
 
 ## Software change
 
-1. plan (human gate), 2. build (one coupled team), 3. test (independent team that did not build), 4. review (judge), 5. ship (human gate).
+1. plan, approved by the human
+2. build: one team working closely
+3. test: a team that did not build it
+4. review: judge
+5. ship, approved by the human
 
 ## Ops or community
 
-1. watch (cheap, solo), 2. triage (wake only on a trigger), 3. act (team, human gate for outbound), 4. record (sleep with checkpoint).
+1. watch: the orchestrator alone
+2. triage: a team woken only on a trigger
+3. act: a team, with the human approving anything outbound
+4. record
 
-## Choosing
-
-Match structure to the task. The paper found no universal winner. If the human has not picked a pattern, ask which one they want. Do not choose for them, and do not start with a cheaper structure as a stand-in for that answer. This is a design choice, not a tested policy.
+The post found no structure that wins everywhere, so the pattern is the human's choice for this piece of work.

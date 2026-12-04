@@ -1,56 +1,14 @@
 # phased-orgs
 
-An agent skill that lets an orchestrator and its human run on-demand **phased orgs**. Teams are durable charters. They stay dormant until a phase needs them. The orchestrator wakes the fewest teams that can finish the phase, collects their findings, has an independent judge check them, writes a checkpoint, and puts them back to sleep. The human is asked only at gates.
+An agent skill for running a **phased org** with your agent: teams that live on disk as charters, stay dormant, and are woken only for the phase that needs them. Each team runs on a harness, a provider and a model that you named. The orchestrator wakes the fewest teams that can finish the phase, an independent judge checks the result against a gate you wrote, and the team goes back to sleep with a checkpoint.
 
-Everything the org remembers is plain Markdown in `.phased-org/`, so another model or computer can pick the work up. Workers exist only while a team is awake. When the team sleeps, the workers go away and the charter, memory, and ledger stay.
+Everything the org remembers is plain Markdown in `.phased-org/`, so another model or machine can pick the work up. A worker exists only for one wake. The team outlives it.
 
 ## Install
-
-Requires Node.js 22.20 or later for the `skills` CLI. The helper scripts need only Node.js 18+ and no packages. The skill itself is plain Markdown and works with any agent that reads the [Agent Skills format](https://agentskills.io).
-
-`SKILL.md` sits at the repository root, which is a location the skills CLI discovers with no extra config. The frontmatter `name` is `phased-orgs`.
 
 ```bash
 npx skills add pkyanam/phased-orgs
 ```
-
-Useful flags (see `npx skills add --help`):
-
-```bash
-npx skills add pkyanam/phased-orgs --skill phased-orgs
-npx skills add pkyanam/phased-orgs -g                       # global, all projects
-npx skills add pkyanam/phased-orgs -a claude-code -a cursor # pick agents
-npx skills add pkyanam/phased-orgs --copy                   # copy instead of symlink
-npx skills add pkyanam/phased-orgs --list                   # list what it finds, install nothing
-```
-
-From a local checkout:
-
-```bash
-npx skills add ./phased-orgs
-```
-
-### Manual install (no CLI)
-
-Copy this folder into your agent's skills directory. Do not rename it. The folder name must match `name:` in `SKILL.md`.
-
-| Agent | Project folder | Global folder |
-|---|---|---|
-| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
-| Cursor | `.agents/skills/` | `~/.cursor/skills/` |
-| Codex and others on the Agent Skills layout | `.agents/skills/` | `~/.agents/skills/` |
-
-The full table lives in the [skills CLI docs](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
-
-## Use it
-
-Ask in plain language, or name the skill:
-
-```
-Use the phased-orgs skill: set up a phased org for shipping the billing rewrite. Phases are explore, build, and check. I am the human approver.
-```
-
-On every new session, and whenever the skill is invoked, the agent interviews you before it writes or uses the org. It asks through the harness question tool when that tool exists. It will ask you to name the org, the orchestrator (harness, provider, and model), and each worker route. A route is one harness, one provider, and one model, so different teams can run on different seats. It will not choose these, and it will not treat the model that is talking to you as the orchestrator unless you say that this session is that seat.
 
 To replace an older install:
 
@@ -58,62 +16,87 @@ To replace an older install:
 npx skills add pkyanam/phased-orgs --force -g
 ```
 
-After the interview, the agent keeps most teams dormant, wakes only the teams the current phase allows, and starts each one on the route you named. It stops for you at the approval gates in `approvals.md`.
-
-Skip this skill when one agent can do the job. Add a team only when you can name the phase it serves and what it hands back.
-
-Optional helpers (Node 18+, no packages). They only create or read files. They never wake or run agents.
+The `skills` CLI needs Node.js 22.20 or later. `SKILL.md` is at the repository root, so the CLI finds it with no extra config. Other useful flags:
 
 ```bash
-node scripts/scaffold.mjs init --name "My org" --human "Your name" --mission "What done looks like"
-node scripts/scaffold.mjs add-route explorers --harness "..." --provider "..." --model "..." --purpose "explore"
-node scripts/scaffold.mjs add-phase explore
-node scripts/scaffold.mjs add-team explorers --phase explore --kind explore --route explorers
-node scripts/status.mjs          # who is awake, caps, approvals, recent log
-node scripts/status.mjs --check  # exit 1 if a cap or rule is broken
+npx skills add pkyanam/phased-orgs -g                       # global, all projects
+npx skills add pkyanam/phased-orgs -a claude-code -a cursor # pick agents
+npx skills add pkyanam/phased-orgs --copy                   # copy instead of symlink
+npx skills add pkyanam/phased-orgs --list                   # list what it finds, install nothing
 ```
 
-Templates for those files are in `assets/templates/`.
+For a manual install, copy this folder into your agent's skills directory without renaming it. The [skills CLI docs](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) list the directory for each agent.
+
+## Use it
+
+Ask in plain language, or name the skill:
+
+```
+Use the phased-orgs skill: set up a phased org for shipping the billing rewrite.
+```
+
+What happens:
+
+1. **It asks you first, every session.** With no org on disk, it interviews you: the org's name and mission, the orchestrator seat, each worker route, the phases with their exit gates and judges, the teams, and the caps. It uses the harness's question tool when there is one. With an org on disk, it shows you the roster and asks one question: run it as written, change something, or this session is not the orchestrator.
+2. **It never picks a seat.** The orchestrator and every route are a harness, a provider and a model that you named. The agent will not choose, recommend or default them, and it will not treat the model you are talking to as the orchestrator unless you say so. Different teams can run on different seats.
+3. **It runs the loop.** For the active phase it wakes the fewest teams that can meet the exit gate, each on its route. Each worker gets a generated brief, writes an outbox entry and a checkpoint, and replies in one line. A judge team, or you, accepts or rejects. A reject goes back to the producer with the smallest fix, up to the retry cap you set.
+4. **It stops at your gates.** Spending, sending, publishing, deploying, deleting, contacting someone, and any change to the org wait for you.
+
+Skip this skill when one agent can do the job.
+
+## The state tool
+
+`scripts/org.mjs` (Node 18+, no packages) creates the files, checks the org, and makes every state change. It never starts an agent and never fills in a seat. It refuses a step that would break a rule, and says what to do next:
+
+- `wake` needs a session key that only `confirm` prints, so a new session cannot wake a team before you have answered.
+- The definition is fingerprinted when you confirm. Any later edit to a seat, a cap, a phase or a team makes `wake` refuse until you confirm the change.
+- Caps, the retry cap, and "a team never judges itself" are checked at `wake`.
+- `sleep` refuses when the worker left no outbox entry or checkpoint.
+
+```bash
+node scripts/org.mjs help
+node scripts/org.mjs status          # roster, caps, active phase and gate, recent log
+node scripts/org.mjs status --check  # exit 1 if anything is wrong
+```
+
+You can read and edit every file yourself. An edit to the definition means the agent asks you to confirm before the next wake.
 
 ## State the skill keeps
 
 ```
 .phased-org/
-  org.md                     mission, human, caps, orchestrator binding, defined
-  routes/<id>.md             harness, provider, and model for one worker seat
-  approvals.md               questions waiting on the human
-  phases/<phase>.md          entry gate, exit gate, teams allowed
-  teams/<id>/charter.md      dormant | active | retired, plus the route id
-  teams/<id>/checkpoint.md   written on sleep, read on wake
-  teams/<id>/outbox.md       findings handed out
-  log/activations.md         append-only wake and sleep log
+  org.md                        mission, caps, orchestrator seat, confirmation
+  routes/<id>.md                one harness, provider and model for a worker seat
+  phases/<id>.md                order, exit gate, judge, retry cap, human gates
+  teams/<id>/charter.md         dormant | active | retired, kind, phases, route, purpose, scope
+  teams/<id>/brief.md           generated for the current worker
+  teams/<id>/checkpoint.md      written by a worker for the next worker
+  teams/<id>/history/           the checkpoint after each wake
+  teams/<id>/outbox.md          one entry per wake: the only thing other seats read
+  approvals.md                  questions waiting on you
+  log/activations.md            append-only record of every state change
 ```
 
 ## What is from research and what is not
 
-The phase shape (explore, prove, judge, backtrack), separate judges, isolated teams, and the groupthink warnings come from ["The New Science of Managing Agents"](https://agent-sciences.org/blog/ams/) (ASRI, Dec 1, 2026).
+Changing structure by phase (explore, prove, judge, backtrack), judges that are separate from producers, isolated teams, and the warnings about agents agreeing with each other come from ["The New Science of Managing Agents"](https://agent-sciences.org/blog/ams/) (ASRI, Dec 1, 2026). `references/paper-notes.md` lists its claims, numbers and weaknesses.
 
-The paper does not describe dormant teams, on-demand waking, or routing. Those parts, including the mixture-of-experts style caps, are this skill's own design and are untested. `references/paper-notes.md` lists the paper's claims, numbers, and weaknesses. `references/design-choices.md` lists the design choices. Instructions inside `SKILL.md` mark paper rules with **[P]** and design choices with **[D]**.
+The post does not describe dormant teams, on-demand waking, routes, caps, the session interview or the state tool. Those are this skill's own design and are untested. `references/design-choices.md` explains them and lists the known weak points.
 
 ## Files
 
 ```
 phased-orgs/
-  SKILL.md
-  README.md
-  LICENSE
-  assets/templates/     org, route, phase plan, charter, checkpoint, handoff, approvals, activation log
+  SKILL.md                 what the orchestrator reads every time
+  scripts/org.mjs          the state tool
+  assets/templates/        org, route, phase, charter, checkpoint, worker and judge briefs, entry formats
   references/
-    interview.md
-    paper-notes.md
-    design-choices.md
-    lifecycle.md
-    routing.md
-    human-loop.md
-    phase-patterns.md
-  scripts/
-    scaffold.mjs
-    status.mjs
+    interview.md           defining or changing an org
+    operations.md          choosing teams, rejections, approvals, changes
+    phase-patterns.md      phase layouts to choose from
+    by-hand.md             the same steps without Node
+    design-choices.md      why it works this way
+    paper-notes.md         what the research post claims
 ```
 
 ## License

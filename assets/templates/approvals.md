@@ -1,6 +1,6 @@
 # Approvals
 
-Open items first. Format:
-`- [ ] A-001 DATE Question in one line. Options: a / b / c. Default: x. Blocks: team or phase.`
-Resolve by changing `[ ]` to `[x]` and adding the answer and date.
+Questions that wait for the human. Open items first.
+`- [ ] A-001 DATE Question in one line. Options: a / b / c. Blocks: team or phase.`
+Resolve by changing `[ ]` to `[x]` and adding the human's answer and the date.
 

@@ -1,111 +1,84 @@
-# Session interview [D]
+# Interview: define or change an org
 
-Run this at the start of every session, and the first time this skill is invoked in that session. The rule that makes it mandatory is in `SKILL.md` under "Interview first". This file is the question order.
+Use this when there is no `.phased-org/org.md`, or when the human wants to change the one on disk. For a change, ask only the round that covers it, then go to round 6. The rules on how to ask are in `SKILL.md` under "Each session". The one that matters most here: you never choose, recommend or default a harness, a provider or a model, and placeholders (`UNSET`, empty, "default", "current", "same as you") are not answers.
 
-Use the harness's structured question tool when it has one. That tool is often named Ask. Use it for every item below. One decision at a time unless the tool itself accepts several. Wait for the answer. Do not write an answer in the same turn.
+Before the first question, read the message that started the skill. Whatever the human already said there is answered. Ask for the rest in the rounds below, one question-tool call per round where the tool takes several questions at once. `org` stands for `node <this skill's folder>/scripts/org.mjs`.
 
-If that tool is not available, ask in the conversation in the same shape and end the turn. Continue only after the human has answered.
+Creating the org's files is part of the interview. From round 2 on, write each round's answers as soon as you have them. Anything not yet answered stays `UNSET`, and `org confirm` refuses while any required field is unset.
 
-Do not invent options. Do not recommend a harness, a provider, or a model, including the one running these instructions. Do not list products the human has not already named. Store their words as they said them.
-
-Placeholders are not answers: empty, `UNSET`, text in parentheses, `default`, `current`, `same as me`, `optional`, `TBD`.
-
-## 1. Solo or org
-
-Ask whether this work should be a phased org.
-
-If they say one seat is enough, do not create or wake an org. Stop using this skill for the task.
-
-## 2. Read what is already on disk
-
-If `.phased-org/org.md` exists, read it, `routes/`, and the team charters before the next question. Show those values back. A file is not a decision for this session until the human says so.
-
-If it does not exist, create it only after they have answered the steps below. Use `scripts/scaffold.mjs` or the templates. Pass only their answers. Leave every unanswered field as `UNSET`.
-
-## 3. Identity
-
-Ask, separately:
+## 1. Identity
 
 - Org name
-- Mission, in one or two sentences, and what done looks like
+- Mission in one or two sentences, including what done looks like
 - Who the human is
 
-## 4. Orchestrator binding
+## 2. The orchestrator seat
 
-The orchestrator is the seat that runs the loop. It is not implied by whichever agent is reading this skill.
+The orchestrator is the seat that runs the loop. Being the agent that is reading this does not make you it.
 
-Ask, separately, each as an open question:
+- Which harness, which provider and which model run the orchestrator
+- Whether this session is that seat
 
-- Which harness runs the orchestrator
-- Which provider
-- Which model
+If they say this session is that seat and you know that your own harness, provider or model is different from what they named, say so once and let them decide. That is reporting a mismatch. It is not choosing a seat.
 
-Then ask whether this session is that seat.
+Write rounds 1 and 2 with `org init --name … --human … --mission … --harness … --provider … --model …`. The folder has to exist before routes, phases and teams can be added.
 
-- If yes, write `orchestrator_here: true`. You may run the loop only after the rest of this interview is confirmed.
-- If no, write `orchestrator_here: false`. Save the org if they still want it saved, then stop. Do not wake anyone from this session. Ask how this session should hand the folder to that seat, and do only the handoff they describe. If they describe none, stop anyway.
+## 3. Worker routes
 
-## 5. Worker routes
+A route is one harness, one provider and one model. It is the only way a worker gets started. Teams can sit on different routes, so the orchestrator can send work to harnesses, providers and models other than its own.
 
-A route is one harness, one provider, and one model. It is the only legal way to start a worker. Teams may sit on different routes, so the orchestrator can send work to other harnesses, providers, and models than its own. You do not pick those combinations.
+Ask whether any work should go to workers, and on which seats. For each route:
 
-Ask whether any worker should run, including workers on a different harness, provider, or model from the orchestrator.
+- an id the human chooses, in kebab-case
+- harness, provider, model
+- what the route is for
 
-If they want no workers, write no routes and no teams. The orchestrator they named does the work, and only when `orchestrator_here` is true.
+Two teams can share a route. A different harness, provider or model is a different route. Write each with `org add-route <id> --harness … --provider … --model … --purpose …`.
 
-If they want workers, ask how many routes. Then for each route ask:
+Then check whether this session can start each route. Look for a tool or command in your harness that starts a separate agent on a chosen provider and model, or that launches the route's harness. If you find one, record it with `org set route/<id> dispatch="…"`. If you find none, ask the human how a worker on that route is started from here. A route that still cannot be started goes into the confirm question in round 6 by name, so the human decides whether to go on, fix it, or drop it. Do not swap it for a route you can start.
 
-- an id they choose (kebab-case). If they have no preference, ask them for one. Do not invent a name
-- harness
-- provider
-- model
-- what this route is for
+With no worker routes there are no teams. The orchestrator seat does the work, and only when this session is that seat.
 
-Two teams may share a route. A different model, provider, or harness is a different route, and only the human adds it. Write `routes/<id>.md` from `assets/templates/route.md`.
+## 4. Phases and teams
 
-## 6. Phases and teams
+Ask for the phases in order. If the human asks what shapes exist, describe the ones in `references/phase-patterns.md` and let them choose. For each phase:
 
-Ask for the phases in order. You may describe the shapes in `references/phase-patterns.md` as shapes and ask which one they want. If they are unsure, ask. Do not choose one, including by starting with the cheaper shape.
+- an id
+- the exit gate: what must be true for the phase to be finished, written so that someone who did not do the work can check it. "The build works" is not checkable. "`npm test` passes and the diff touches only `src/billing`" is. When the human gives a vague gate, ask what you would look at to tell.
+- who judges it: a judge team, or the human
+- how many times a rejected result may be retried before you come back to them
+- whether the human wants to approve before the phase starts or after it ends
 
-For each team ask:
+For each team:
 
-- id and name
-- phase
-- kind: explore, build, prove, judge, ops, research, or other
-- which route id
-- size, only when they want more than one worker
+- an id, and a name if they want one
+- which phases it serves
+- kind: explore, build, prove, judge, ops, research or other
+- which route it runs on
+- its purpose in one line: what it hands back
+- anything it must not touch
+- size, and whether its workers share notes (coupled) or work independently, only when they want more than one worker
 
-Ask whether a judge, if they want one, uses a different route from the producers. Record the answer they give. Do not move the judge yourself.
+When there is a judge team and the human has not said which route it runs on, ask, and mention that it can be a different route from the teams it judges. Which one is their call. A judge team has to list every phase it judges.
 
-## 7. Caps
+Write them with:
+`org add-team <id> --phases a,b --kind … --route … --purpose "…" [--out "…"] [--size N] [--coupled]`
+`org add-phase <id> --order N --exit "…" --judge <team|human> --retries N [--gate-before] [--gate-after]`
 
-Ask, separately. Do not suggest a number:
+## 5. Caps
 
-- max active teams
-- max workers total
-- wake budget, in tokens, time, or money, and what should happen when it is hit
+Ask for each, and do not suggest a number:
 
-## 8. Confirm
+- how many teams may be awake at once
+- how many workers in total
+- the budget for one wake, in tokens, time or money
 
-Through the question tool, read the org back in a short list: name, mission, human, orchestrator binding, whether this session is that seat, each route, each phase, each team and its route, and the caps. Ask them to confirm, or to name the field to change.
+Write them with `org set org max_active_teams=N max_workers_total=N wake_budget="…"`. When the human gave the caps before `init` ran, `init` takes them as `--max-teams`, `--max-workers` and `--budget`.
 
-On a change, fix that field and confirm again.
+## 6. Confirm
 
-On a clear yes:
+Run `org status --full` and show the human the roster it prints, with its notes and any route you could not start. Ask them to confirm it, or to name what to change. On a change, fix that field and show it again.
 
-- set `defined: true`
-- set `confirmed` to today's date
-- append `DATE | confirm | org | session confirmed | cap n/N`
+On a clear yes, run `org confirm --here yes|no --said "<their reply>"`. Anything short of a clear yes leaves the org unconfirmed, and nothing wakes.
 
-Anything other than a clear yes leaves `defined: false`. Do not start the loop.
-
-## Required before the loop
-
-`scripts/status.mjs --check` exits 1 until all of these hold. A failure sends you back to this interview. It does not authorize you to fill the gap.
-
-| Where | Required |
-|---|---|
-| `org.md` | `name`, `human`, mission, `max_active_teams`, `max_workers_total`, `wake_budget`, `orchestrator_harness`, `orchestrator_provider`, `orchestrator_model` |
-| `org.md` | `defined: true` and `orchestrator_here: true` |
-| each `routes/<id>.md` | `harness`, `provider`, `model` |
-| each team that is not retired | `route` points at a route file whose three fields are set |
+When this session is not the orchestrator seat, the files are saved and you stop. Ask how the human wants the folder handed to that seat, and do only the handoff they describe.

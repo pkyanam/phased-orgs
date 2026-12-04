@@ -1,6 +1,6 @@
-## (DATE) (team) -> (receiver)
-Claim: (one sentence)
-Evidence: (paths or links)
+## {{DATE}} {{TEAM_ID}}, wake {{WAKE_N}}
+Claim: (one sentence: what is now true)
+Evidence: (paths, commits, or commands and their results)
 Confidence: (low | medium | high), because (reason)
-Not checked: (gaps)
-Needs: (decision, approval, or nothing)
+Not checked: (what you did not verify)
+Needs: (a decision, an approval, or nothing)
